@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In mã QR – Chợ Đồng Hới</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/app-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9efef;font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;color:#122022}
+.bar{display:flex;gap:10px;justify-content:center;padding:14px;flex-wrap:wrap}
+.bar button,.bar a{min-height:46px;padding:0 20px;border-radius:12px;border:0;font:inherit;font-weight:700;background:#ff5a36;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.bar a{background:#fff;color:#08797d;border:1px solid #cfdcdc}
+.sheet{width:min(148mm,100%);margin:0 auto 30px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0002;text-align:center}
+.top{background:linear-gradient(120deg,#065a5e,#08797d);color:#fff;padding:22px 20px 26px}
+.top img{width:64px;height:64px;background:#fff;border-radius:16px;padding:8px}
+.top .k{font-weight:700;opacity:.9;margin-top:8px}
+.top h1{margin:6px 0 0;font-size:clamp(26px,7vw,38px);line-height:1.1;font-weight:800}
+.mid{padding:22px 24px 10px}
+.mid p{margin:0 0 14px;font-size:19px;font-weight:600}
+#qr{display:inline-block;padding:14px;border:3px solid #08797d;border-radius:18px}
+#qr img,#qr svg{display:block;width:min(62vw,230px);height:auto}
+.url{margin:12px 0 0;font-size:14px;color:#5f6f71;word-break:break-all}
+.how{display:flex;justify-content:center;gap:18px;padding:16px 18px 22px;font-size:14px;flex-wrap:wrap}
+.how span b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffc629;margin-right:6px}
+.foot{background:#ffc629;padding:10px;font-weight:700}
+.err{text-align:center;padding:40px 20px}
+@media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;border-radius:0;width:148mm;margin:0 auto}@page{size:A5;margin:8mm}}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" id="pr">In / Lưu PDF</button><a href="./">Về Chợ Đồng Hới</a></div>
+<div id="out"><p class="err">Đang tạo mã QR…</p></div>
+<script src="qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const {sb, esc, shopUrl, areaLabel} = CDH;
+const id = new URLSearchParams(location.search).get('tiem');
+document.getElementById('pr').addEventListener('click', () => window.print());
+function qr(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
+function draw(title, kicker, line, url) {
+  document.getElementById('out').innerHTML = `<div class="sheet">
+   <div class="top"><img src="icons/shop.png" alt=""><div class="k">${esc(kicker)}</div><h1>${esc(title)}</h1></div>
+   <div class="mid"><p>${esc(line)}</p><div id="qr">${qr(url)}</div><div class="url">${esc(url.replace(/^https?:\/\//, ''))}</div></div>
+   <div class="how"><span><b>1</b>Mở camera hoặc Zalo</span><span><b>2</b>Quét mã</span><span><b>3</b>Xem hàng, gọi, nhắn Zalo</span></div>
+   <div class="foot">Chợ Đồng Hới · tìm đồ ở đâu có</div></div>`;
+}
+(async () => {
+  if (!id) { draw('Cần mua gì ở Đồng Hới?', 'Chợ Đồng Hới', 'Quét mã để biết tiệm nào có, giá bao nhiêu', new URL('./', location.href).href); return; }
+  if (!sb) { document.getElementById('out').innerHTML = '<p class="err">Trang chưa kết nối dữ liệu.</p>'; return; }
+  const { data } = await sb.from('shops').select('id,name,addr,area').eq('id', id).maybeSingle();
+  if (!data) { document.getElementById('out').innerHTML = '<p class="err">Không tìm thấy tiệm, hoặc tiệm chưa được duyệt.</p>'; return; }
+  draw(data.name, 'Có mặt trên Chợ Đồng Hới', 'Quét mã để xem toàn bộ hàng và giá của tiệm', shopUrl(data.id).replace('poster.html', ''));
+})();
+}
+</script>
+</body>
+</html>

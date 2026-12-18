@@ -73,6 +73,7 @@
   <p id="status">Đang tải dữ liệu…</p>
   <div class="bar">
    <select id="sort" aria-label="Sắp xếp"><option value="new">Mới cập nhật</option><option value="az">Tên A → Z</option><option value="pl">Giá thấp → cao</option><option value="ph">Giá cao → thấp</option></select>
+   <select id="farea" aria-label="Khu vực"><option value="">Mọi khu vực</option></select>
    <button class="tg" type="button" id="t_open" aria-pressed="false">Đang mở cửa</button>
    <button class="tg" type="button" id="t_price" aria-pressed="false">Có giá</button>
    <span id="flts"></span>
@@ -99,7 +100,7 @@
    <form id="freg">
     <h3>Đăng ký cửa hàng</h3>
     <label>Tên cửa hàng<input id="r_name" required maxlength="120" placeholder="Ví dụ: Điện máy Hoàng Long"></label>
-    <label>Ngành hàng chính<select id="r_cat"></select></label>
+    <div class="r2"><label>Ngành hàng chính<select id="r_cat"></select></label><label>Khu vực<select id="r_area" required></select></label></div>
     <label>Địa chỉ<input id="r_addr" maxlength="200" placeholder="Số nhà, đường, phường"></label>
     <div class="r2">
      <label>Số điện thoại<input id="r_phone" type="tel" inputmode="tel" maxlength="30" placeholder="09xx xxx xxx"></label>
@@ -109,6 +110,7 @@
      <label>Giờ mở cửa<input id="r_hours" maxlength="40" placeholder="7h - 21h"></label>
      <label>Link Google Maps <span>tuỳ chọn</span><input id="r_map" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label>
     </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="r_ok" required style="width:22px;height:22px;flex:none;margin-top:2px">Tôi xác nhận cửa hàng có địa chỉ thật ở Đồng Hới hoặc vùng lân cận. Tiệm ở nơi khác sẽ không được duyệt.</label>
     <button class="go" type="submit">Đăng ký</button>
     <p class="msg" id="m_reg" aria-live="polite"></p>
     <div class="result" id="reg_ok" hidden>
@@ -140,6 +142,7 @@
   <div class="sh-h"><div class="sh-cv" id="sh_cv"></div><div class="sh-t"><div class="av" id="sh_av"></div><div><h2 id="sh_name"></h2><p id="sh_info"></p></div></div><button class="x" type="button" id="sh_x" aria-label="Đóng">✕</button></div>
   <div class="sh-b">
    <div id="sh_acts" class="pa x3" style="margin:0;padding:0"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" type="button" id="sh_share"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Chia sẻ tiệm</button><a class="btn2" id="sh_poster" href="#" target="_blank" rel="noopener">In mã QR</a></div>
    <input id="sh_q" type="search" placeholder="Tìm trong tiệm này…" aria-label="Tìm trong tiệm">
    <div id="sh_list" style="display:grid;gap:8px"></div>
   </div>

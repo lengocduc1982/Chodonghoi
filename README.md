@@ -63,3 +63,13 @@ Không bao giờ dán khoá **service_role / secret** vào đây.
 
 Trang chạy trên Cloudflare: **https://chodonghoi.donghoi.workers.dev**
 Mỗi lần code trên GitHub (nhánh `main`) thay đổi, Cloudflare tự đưa bản mới lên sau 1–2 phút.
+
+## Cập nhật
+
+- **Cập nhật 1 – Khu vực:** chạy file `supabase/update-1-khu-vuc.sql` trong SQL Editor. Từ đó tiệm đăng ký phải chọn phường/xã thuộc Đồng Hới; chọn nơi khác bị từ chối ngay.
+
+## Công cụ quảng bá
+
+- `poster.html` – tờ QR chung của chợ (in khổ A5, dán ở chợ, quán cà phê, bảng tin tổ dân phố).
+- `poster.html?tiem=<id>` – tờ QR riêng của từng tiệm, dán ở quầy. Mở từ trang quản trị, trang quản lý tiệm, hoặc nút “In mã QR” trong trang tiệm.
+- Link tiệm `/?tiem=<id>` mở thẳng trang của tiệm, chủ tiệm gửi lên Zalo/Facebook.

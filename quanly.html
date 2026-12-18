@@ -51,6 +51,11 @@ body{padding-bottom:30px}
  </div>
 
  <section class="sec"><div class="wrap">
+  <div class="box" id="promo" style="display:grid;gap:8px;margin-bottom:6px">
+   <b>Mời khách xem hàng của tiệm</b>
+   <span style="font-size:14px;color:var(--mute)">Gửi link này lên Zalo, Facebook, hoặc in mã QR dán ở quầy. Khách bấm vào là thấy toàn bộ hàng và giá của tiệm.</span>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" type="button" id="cp_link">Sao chép link tiệm</button><a class="btn2" id="qr_link" href="#" target="_blank" rel="noopener">In mã QR dán ở quầy</a></div>
+  </div>
   <div class="hd"><h2>Thêm hàng</h2></div>
   <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="one">Một món kèm ảnh</button><button type="button" role="tab" aria-selected="false" data-tab="many">Dán cả danh sách</button></div>
   <form id="fone" class="box" style="display:grid;gap:12px">
@@ -80,7 +85,7 @@ body{padding-bottom:30px}
   <form id="finfo" class="box" style="display:grid;gap:12px">
    <h2 style="font-size:21px">Thông tin cửa hàng</h2>
    <label>Tên cửa hàng<input id="s_name" required maxlength="120"></label>
-   <label>Ngành hàng chính<select id="s_cat"></select></label>
+   <div class="r2"><label>Ngành hàng chính<select id="s_cat"></select></label><label>Khu vực<select id="s_area"></select></label></div>
    <label>Địa chỉ<input id="s_addr" maxlength="200"></label>
    <div class="r2"><label>Số điện thoại<input id="s_phone" type="tel" inputmode="tel" maxlength="30"></label><label>Số Zalo <span>bỏ trống nếu giống số điện thoại</span><input id="s_zalo" type="tel" inputmode="tel" maxlength="30"></label></div>
    <div class="r2"><label>Giờ mở cửa<input id="s_hours" maxlength="40" placeholder="7h - 21h"></label><label>Link Google Maps <span>giữ tay vào vị trí tiệm trên Google Maps → Chia sẻ → Sao chép</span><input id="s_map" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label></div>
@@ -96,12 +101,13 @@ body{padding-bottom:30px}
 <script src="common.js"></script>
 <script>
 {
-const {sb, CATS, COL, ci, ico3, esc, norm, parsePrice, priceLabel, okMap, photo, uploadPhoto, errText} = CDH;
+const {sb, AREAS, areaLabel, shopUrl, CATS, COL, ci, ico3, esc, norm, parsePrice, priceLabel, okMap, photo, uploadPhoto, errText} = CDH;
 const $ = s => document.querySelector(s);
 const T = decodeURIComponent(location.hash.slice(1)).trim();
 let shop = null, items = [], pending = null;
 const opts = (sel, list) => sel.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
 opts($('#o_cat'), CATS); opts($('#i_cat'), CATS); opts($('#s_cat'), CATS);
+$('#s_area').innerHTML = '<option value="">Chọn phường, xã</option>' + AREAS.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
 const say = (el, t, cls) => { const m = $(el); m.className = 'msg ' + (cls || ''); m.textContent = t; };
 
 async function load() {
@@ -111,7 +117,7 @@ async function load() {
   if (error) { $('#gmsg').textContent = 'Link quản lý không đúng hoặc đã bị đổi. Nhắn quản trị viên chợ để lấy lại link.'; return; }
   shop = data.shop; items = data.items || [];
   $('#gate').hidden = true; $('#app').hidden = false;
-  head(); list(); fillInfo();
+  head(); list(); fillInfo(); promo();
 }
 function head() {
   $('#nm').textContent = shop.name;
@@ -120,7 +126,9 @@ function head() {
   $('.avb').innerHTML = shop.logo ? `<img src="${esc(photo(shop.logo))}" alt="Ảnh đại diện">` : esc(String(shop.name).charAt(0).toUpperCase());
   $('#o_cat').value = shop.cat; $('#i_cat').value = shop.cat;
 }
-function fillInfo() { for (const k of ['name', 'cat', 'addr', 'phone', 'zalo', 'hours', 'map']) $('#s_' + k).value = shop[k] || ''; }
+function promo() { $('#qr_link').href = 'poster.html?tiem=' + encodeURIComponent(shop.id); $('#promo').hidden = !shop.approved; }
+$('#cp_link').addEventListener('click', async () => { const u = shopUrl(shop.id); try { if (navigator.share) { await navigator.share({ title: shop.name, url: u }); return; } } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(u); $('#cp_link').textContent = 'Đã sao chép'; } catch (e) { prompt('Sao chép link:', u); } });
+function fillInfo() { for (const k of ['name', 'cat', 'area', 'addr', 'phone', 'zalo', 'hours', 'map']) $('#s_' + k).value = shop[k] || ''; }
 function list() {
   const w = norm($('#iq').value).split(' ').filter(Boolean);
   const L = items.filter(i => w.every(x => norm(i.name).includes(x)));
@@ -212,7 +220,8 @@ $('#fmany').addEventListener('submit', async e => {
 });
 $('#finfo').addEventListener('submit', async e => {
   e.preventDefault();
-  const p = {}; for (const k of ['name', 'cat', 'addr', 'phone', 'zalo', 'hours', 'map']) p[k] = $('#s_' + k).value.trim();
+  const p = {}; for (const k of ['name', 'cat', 'area', 'addr', 'phone', 'zalo', 'hours', 'map']) p[k] = $('#s_' + k).value.trim();
+  if (!p.area) { say('#m_info', 'Chọn khu vực của tiệm.', 'err'); return; }
   if (p.map && !okMap(p.map)) { say('#m_info', 'Link bản đồ phải là link Google Maps.', 'err'); return; }
   const { error } = await sb.rpc('owner_update_shop', { t: T, p });
   if (error) { say('#m_info', errText(error), 'err'); return; }

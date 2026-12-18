@@ -48,7 +48,7 @@ body{padding-bottom:30px}
    <h2 style="font-size:21px">Thêm tiệm hộ chủ tiệm</h2>
    <p style="margin:0;color:var(--mute);font-size:14px">Dùng khi mày đi gặp tiệm trực tiếp. Tiệm thêm ở đây được duyệt luôn. Thêm xong, bấm “Sao chép link quản lý” rồi gửi qua Zalo cho chủ tiệm.</p>
    <label>Tên cửa hàng<input id="n_name" required maxlength="120"></label>
-   <label>Ngành hàng chính<select id="n_cat"></select></label>
+   <div class="r2"><label>Ngành hàng chính<select id="n_cat"></select></label><label>Khu vực<select id="n_area" required></select></label></div>
    <label>Địa chỉ<input id="n_addr" maxlength="200"></label>
    <div class="r2"><label>Số điện thoại<input id="n_phone" type="tel" maxlength="30"></label><label>Số Zalo<input id="n_zalo" type="tel" maxlength="30"></label></div>
    <label>Giờ mở cửa<input id="n_hours" maxlength="40" placeholder="7h - 21h"></label>
@@ -63,10 +63,11 @@ body{padding-bottom:30px}
 <script src="common.js"></script>
 <script>
 {
-const {sb, CATS, COL, ci, esc, norm, photo, errText} = CDH;
+const {sb, AREAS, areaLabel, CATS, COL, ci, esc, norm, photo, errText} = CDH;
 const $ = s => document.querySelector(s);
 let shops = [], secrets = {}, counts = {};
 $('#n_cat').innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join('');
+$('#n_area').innerHTML = AREAS.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
 const link = id => new URL('quanly.html#' + secrets[id], location.href).href;
 
 async function start() {
@@ -92,9 +93,9 @@ function render() {
   const L = shops.filter(s => w.every(x => norm(s.name + ' ' + (s.phone || '')).includes(x))).sort((a, b) => a.approved - b.approved);
   $('#list').innerHTML = L.length ? L.map(s => `<div class="ar" style="--c:${COL[ci(s.cat)]}"><div class="av">${s.logo ? `<img src="${esc(photo(s.logo))}" alt="">` : esc(String(s.name).charAt(0).toUpperCase())}</div>
    <h3>${esc(s.name)}${s.approved ? '' : '<span class="pend">Chờ duyệt</span>'}</h3>
-   <p>${esc([s.cat, s.addr, s.phone].filter(Boolean).join(' · '))} · ${counts[s.id] || 0} món</p>
+   <p>${s.area ? '' : '<b style="color:#d93025">Chưa có khu vực</b> · '}${esc([s.cat, areaLabel(s.area), s.addr, s.phone].filter(Boolean).join(' · '))} · ${counts[s.id] || 0} món</p>
    <div class="acts">${s.approved ? `<button type="button" data-ap="${esc(s.id)}" data-v="0">Ẩn khỏi chợ</button>` : `<button type="button" class="ok" data-ap="${esc(s.id)}" data-v="1">Duyệt</button>`}
-   <button type="button" data-copy="${esc(s.id)}">Sao chép link quản lý</button><a href="${esc(link(s.id))}" target="_blank" rel="noopener">Mở trang quản lý</a>
+   <button type="button" data-copy="${esc(s.id)}">Sao chép link quản lý</button><a href="${esc(link(s.id))}" target="_blank" rel="noopener">Mở trang quản lý</a><a href="poster.html?tiem=${esc(s.id)}" target="_blank" rel="noopener">In mã QR</a>
    <button type="button" class="rm" data-rm="${esc(s.id)}">Xoá tiệm</button></div></div>`).join('') : '<div class="empty">Chưa có tiệm nào.</div>';
 }
 $('#aq').addEventListener('input', render);
@@ -116,7 +117,7 @@ $('#flogin').addEventListener('submit', async e => {
 $('#out').addEventListener('click', async () => { await sb.auth.signOut(); start(); });
 $('#fnew').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#m_new');
-  const row = { approved: true }; for (const k of ['name', 'cat', 'addr', 'phone', 'zalo', 'hours']) row[k] = $('#n_' + k).value.trim() || null;
+  const row = { approved: true }; for (const k of ['name', 'cat', 'area', 'addr', 'phone', 'zalo', 'hours']) row[k] = $('#n_' + k).value.trim() || null;
   const { error } = await sb.from('shops').insert(row);
   if (error) { m.className = 'msg err'; m.textContent = errText(error); return; }
   m.className = 'msg ok'; m.textContent = `Đã thêm “${row.name}”. Bấm “Sao chép link quản lý” ở danh sách phía trên để gửi cho chủ tiệm.`;

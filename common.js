@@ -7,6 +7,9 @@ window.CDH = (() => {
   const CATS = ["Điện máy - gia dụng","Điện thoại - máy tính","Vật liệu xây dựng","Điện nước - kim khí","Thời trang - giày dép","Mỹ phẩm - chăm sóc","Tạp hoá - thực phẩm","Xe máy - phụ tùng","Văn phòng phẩm - sách","Mẹ và bé - đồ chơi","Khác"];
   const SHORT = ["Điện máy","Điện thoại, máy tính","Vật liệu xây dựng","Điện nước, kim khí","Thời trang","Mỹ phẩm","Tạp hoá","Xe máy, phụ tùng","Văn phòng phẩm","Mẹ và bé","Khác"];
   const COL = ["#2563eb","#7c3aed","#c2410c","#0e7490","#db2777","#a21caf","#15803d","#475569","#b45309","#0284c7","#64748b"];
+  const AREAS = [['Đồng Hới','Phường Đồng Hới'],['Đồng Thuận','Phường Đồng Thuận'],['Đồng Sơn','Phường Đồng Sơn'],['Lân cận','Xã lân cận Đồng Hới']];
+  const areaLabel = a => (AREAS.find(x => x[0] === a) || [, ''])[1];
+  const shopUrl = id => new URL('./?tiem=' + encodeURIComponent(id), location.href).href;
   const ci = c => { const i = CATS.indexOf(c); return i < 0 ? 10 : i; };
   const ico3 = (c, cls = 'i3') => `<img class="${cls}" src="icons/c${ci(c)}.png" alt="" loading="lazy">`;
 
@@ -57,5 +60,5 @@ window.CDH = (() => {
   }
   const errText = e => (e && (e.message || e.error_description)) || 'Có lỗi, thử lại sau.';
 
-  return { sb, ready, C, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, shrink, uploadPhoto, errText };
+  return { sb, ready, C, AREAS, areaLabel, shopUrl, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, shrink, uploadPhoto, errText };
 })();

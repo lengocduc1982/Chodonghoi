@@ -1,8 +1,8 @@
 // Trang chủ Chợ Đồng Hới
 {
-const {sb, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, errText} = CDH;
+const {sb, AREAS, areaLabel, shopUrl, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, errText} = CDH;
 const $ = s => document.querySelector(s);
-let shops = [], items = [], cat = '', q = '', sort = 'new', onlyOpen = false, onlyPrice = false, limit = 24, sheetId = '';
+let area = '', shops = [], items = [], cat = '', q = '', sort = 'new', onlyOpen = false, onlyPrice = false, limit = 24, sheetId = '';
 const shopById = id => shops.find(s => s.id === id);
 
 const badge = s => { const o = isOpen(s); return o === null ? '' : o ? '<span class="bdg o">Đang mở</span>' : '<span class="bdg cl">Đã đóng</span>'; };
@@ -15,7 +15,9 @@ const contact = s => {
 const mapBtn = s => `<a class="mp" href="${esc(mapUrl(s))}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Bản đồ</a>`;
 const avatar = s => `<div class="av">${s.logo ? `<img src="${esc(photo(s.logo))}" alt="">` : esc(String(s.name || '?').trim().charAt(0).toUpperCase())}</div>`;
 function opts(sel, list, ph) { sel.innerHTML = (ph ? `<option value="">${esc(ph)}</option>` : '') + list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); }
-opts($('#r_cat'), CATS.map(c => [c, c]));
+opts($('#r_cat'), CATS.map(c => [c, c])); opts($('#r_area'), AREAS, 'Chọn phường, xã');
+$('#farea').insertAdjacentHTML('beforeend', AREAS.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''));
+$('#farea').addEventListener('change', e => { area = e.target.value; limit = 24; render(); });
 
 let recent = []; try { recent = JSON.parse(localStorage.getItem('cdh_recent') || '[]'); } catch (e) {}
 function remember(t) { if (!t) return; recent = [t, ...recent.filter(x => x !== t)].slice(0, 6); try { localStorage.setItem('cdh_recent', JSON.stringify(recent)); } catch (e) {} }
@@ -47,6 +49,7 @@ function filtered() {
   const L = items.filter(i => {
     const s = shopById(i.shopId);
     if (!s) return false;
+    if (area && s.area !== area) return false;
     if (cat && i.cat !== cat) return false;
     if (onlyPrice && i.price == null) return false;
     if (onlyOpen && isOpen(s) !== true) return false;
@@ -83,7 +86,7 @@ function render() {
   $('#scount').textContent = shops.length + ' tiệm';
   $('#shops').innerHTML = shops.length ? [...shops].sort((a, b) => (isOpen(b) === true) - (isOpen(a) === true) || String(a.name).localeCompare(String(b.name), 'vi')).map(s =>
     `<div class="shp" style="--c:${COL[ci(s.cat)]}"><button class="cv" type="button" data-sheet="${esc(s.id)}" aria-label="Xem ${esc(s.name)}">${s.cover ? `<img src="${esc(photo(s.cover))}" alt="Mặt tiền ${esc(s.name)}" loading="lazy">` : ico3(s.cat, 'i3 cvi')}</button>
-    <div class="bd">${avatar(s)}<div><h3>${esc(s.name)}</h3><p>${esc(SHORT[ci(s.cat)])} · ${sc[s.id] || 0} món</p><p>${esc(s.addr || '')}</p>${badge(s)}</div></div>
+    <div class="bd">${avatar(s)}<div><h3>${esc(s.name)}</h3><p>${esc(SHORT[ci(s.cat)])} · ${sc[s.id] || 0} món</p><p>${esc([s.addr, areaLabel(s.area)].filter(Boolean).join(', '))}</p>${badge(s)}</div></div>
     <div class="row"><button type="button" data-sheet="${esc(s.id)}">Xem hàng</button><a href="${esc(mapUrl(s))}" target="_blank" rel="noopener" style="background:none;color:var(--ink);border-color:var(--line)">Bản đồ</a>${digits(s.phone) ? `<a href="tel:${digits(s.phone)}">Gọi</a>` : ''}</div></div>`).join('')
     : '<div class="empty">Chưa có cửa hàng nào.</div>';
   if (sheetId) drawSheet();
@@ -96,7 +99,8 @@ function drawSheet() {
   const av = document.querySelector('.sh-t .av'); av.outerHTML = avatar(s);
   document.querySelector('.sh-t .av').style.setProperty('--c', COL[ci(s.cat)]);
   const o = isOpen(s);
-  $('#sh_info').textContent = [SHORT[ci(s.cat)], s.addr, s.phone && ('ĐT ' + s.phone), s.hours && ('Mở ' + s.hours + (o === null ? '' : o ? ' · đang mở' : ' · đã đóng'))].filter(Boolean).join(' · ');
+  $('#sh_poster').href = 'poster.html?tiem=' + encodeURIComponent(s.id);
+  $('#sh_info').textContent = [SHORT[ci(s.cat)], [s.addr, areaLabel(s.area)].filter(Boolean).join(', '), s.phone && ('ĐT ' + s.phone), s.hours && ('Mở ' + s.hours + (o === null ? '' : o ? ' · đang mở' : ' · đã đóng'))].filter(Boolean).join(' · ');
   $('#sh_acts').innerHTML = contact(s) + mapBtn(s);
   const w = norm($('#sh_q').value).split(' ').filter(Boolean);
   const L = items.filter(i => i.shopId === s.id && w.every(x => norm(i.name).includes(x))).sort((a, b) => String(a.name).localeCompare(String(b.name), 'vi'));
@@ -104,7 +108,7 @@ function drawSheet() {
 }
 let lastFocus = null;
 function openSheet(id) { sheetId = id; lastFocus = document.activeElement; $('#sh_q').value = ''; drawSheet(); $('#sheet').classList.add('on'); document.body.style.overflow = 'hidden'; $('#sh_x').focus(); hideSug(); }
-function closeSheet() { sheetId = ''; $('#sheet').classList.remove('on'); document.body.style.overflow = ''; lastFocus?.focus?.(); }
+function closeSheet() { if (new URLSearchParams(location.search).has('tiem')) history.replaceState(null, '', location.pathname); sheetId = ''; $('#sheet').classList.remove('on'); document.body.style.overflow = ''; lastFocus?.focus?.(); }
 function openView(id) {
   const i = items.find(x => x.id === id); if (!i) return; const s = shopById(i.shopId) || {};
   $('#vw_img').src = photo(i.img); $('#vw_img').alt = i.name; $('#vw_name').textContent = i.name;
@@ -152,13 +156,19 @@ function stop() { clearInterval(timer); timer = null; }
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => go(cur + 1), 5500);
 sl.addEventListener('pointerdown', stop, { passive: true });
 
+$('#sh_share').addEventListener('click', async () => {
+  const s = shopById(sheetId); if (!s) return; const url = shopUrl(s.id);
+  try { if (navigator.share) { await navigator.share({ title: s.name + ' – Chợ Đồng Hới', text: 'Xem hàng và giá của ' + s.name, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); $('#sh_share').lastChild.textContent = 'Đã sao chép link'; } catch (e) { prompt('Sao chép link tiệm:', url); }
+});
+
 // Đăng ký tiệm
 $('#freg').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#m_reg');
   if (!sb) { m.className = 'msg err'; m.textContent = 'Trang chưa được kết nối cơ sở dữ liệu.'; return; }
   const mapv = $('#r_map').value.trim();
   if (mapv && !okMap(mapv)) { m.className = 'msg err'; m.textContent = 'Link bản đồ phải là link Google Maps.'; return; }
-  const p = { name: $('#r_name').value.trim(), cat: $('#r_cat').value, addr: $('#r_addr').value.trim(), phone: $('#r_phone').value.trim(), zalo: $('#r_zalo').value.trim(), hours: $('#r_hours').value.trim(), map: mapv };
+  const p = { area: $('#r_area').value, name: $('#r_name').value.trim(), cat: $('#r_cat').value, addr: $('#r_addr').value.trim(), phone: $('#r_phone').value.trim(), zalo: $('#r_zalo').value.trim(), hours: $('#r_hours').value.trim(), map: mapv };
   m.className = 'msg'; m.textContent = 'Đang đăng ký…';
   const { data, error } = await sb.rpc('register_shop', { p });
   if (error) { m.className = 'msg err'; m.textContent = errText(error); return; }
@@ -178,6 +188,8 @@ async function load() {
   items = b.data.map(i => ({ ...i, shopId: i.shop_id, created: Date.parse(i.created_at) || 0 }));
   $('#status').style.display = 'none';
   render();
+  const want = new URLSearchParams(location.search).get('tiem');
+  if (want && !sheetId && shopById(want)) openSheet(want);
 }
 render(); load();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
