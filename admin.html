@@ -74,7 +74,7 @@ async function start() {
   const { data } = await sb.auth.getSession();
   if (!data.session) { $('#flogin').hidden = false; $('#adm').hidden = true; $('#out').hidden = true; return; }
   const { data: me, error } = await sb.from('admins').select('email');
-  if (error || !me?.length) { $('#flogin').hidden = false; $('#m_login').className = 'msg err'; $('#m_login').textContent = 'Tài khoản này không phải quản trị viên.'; await sb.auth.signOut(); return; }
+  if (error || !me?.length) { $('#flogin').hidden = false; $('#m_login').className = 'msg err'; $('#m_login').textContent = error ? 'Lỗi quyền truy cập: ' + errText(error) : 'Tài khoản ' + (data.session.user?.email || '') + ' chưa có trong danh sách quản trị.'; await sb.auth.signOut(); return; }
   $('#flogin').hidden = true; $('#adm').hidden = false; $('#out').hidden = false;
   load();
 }
