@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý cửa hàng – Chợ Đồng Hới</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08797d">
+<link rel="icon" href="icons/app-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:30px}
+.mh{background:linear-gradient(120deg,var(--brand2),var(--brand));color:#fff;position:relative}
+.mh .cvb{display:block;width:100%;height:clamp(140px,30vw,230px);border:0;padding:0;background:#0b3b3a;position:relative;overflow:hidden;color:#fff}
+.mh .cvb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mh .cvb span{position:absolute;right:12px;bottom:12px;background:#0009;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.mh .who{display:flex;gap:14px;align-items:flex-end;margin-top:-46px;position:relative;padding-bottom:18px}
+.mh .avb{width:88px;height:88px;border-radius:20px;border:3px solid #fff;background:var(--sun);color:#122022;display:grid;place-items:center;font-size:30px;font-weight:800;overflow:hidden;padding:0;position:relative;flex:none}
+.mh .avb img{width:100%;height:100%;object-fit:cover}
+.mh h1{font-size:clamp(22px,4vw,32px);font-weight:800;text-shadow:0 2px 10px #0006}
+.mh p{margin:4px 0 0;font-size:14px;opacity:.92}
+.pend{display:inline-block;background:var(--sun);color:#122022;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{min-height:42px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.rowi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px}
+.rowi .f{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px}
+@media(max-width:520px){.rowi .f{grid-template-columns:minmax(0,1fr)}}
+.rowi input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);width:100%;font-size:15px}
+.rowi .th{width:60px;height:60px;cursor:pointer}
+.rowi .del{border:0;background:none;color:#d93025;font-size:13px;font-weight:600;min-height:40px}
+.saved{font-size:12px;color:var(--ok);grid-column:2/-1}
+.gate{max-width:520px;margin:60px auto;text-align:center;display:grid;gap:12px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="./"><i><img src="icons/shop.png" alt="" width="26" height="26"></i><span>Chợ Đồng Hới</span></a><span style="margin-left:auto;font-weight:600">Quản lý cửa hàng</span></div></header>
+
+<div id="gate" class="wrap gate"><p id="gmsg">Đang mở trang quản lý…</p></div>
+
+<div id="app" hidden>
+ <div class="mh">
+  <button class="cvb" type="button" data-pick="cover" aria-label="Đổi ảnh mặt tiền"><span>Đổi ảnh mặt tiền</span></button>
+  <div class="wrap"><div class="who">
+   <button class="avb" type="button" data-pick="logo" aria-label="Đổi ảnh đại diện"></button>
+   <div><h1 id="nm"></h1><p id="st"></p></div>
+  </div></div>
+ </div>
+
+ <section class="sec"><div class="wrap">
+  <div class="hd"><h2>Thêm hàng</h2></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="one">Một món kèm ảnh</button><button type="button" role="tab" aria-selected="false" data-tab="many">Dán cả danh sách</button></div>
+  <form id="fone" class="box" style="display:grid;gap:12px">
+   <div class="pick"><label class="pk wide" for="o_img" style="width:100%;max-width:380px;aspect-ratio:4/3"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Bấm để chụp ảnh món hàng</label><input class="vis" type="file" id="o_img" accept="image/*" data-prev></div>
+   <label>Tên món<input id="o_name" required maxlength="200" placeholder="Ví dụ: Quạt đứng Senko B1612"></label>
+   <div class="r2"><label>Giá <span>bỏ trống nếu muốn khách gọi hỏi</span><input id="o_price" placeholder="350k"></label><label>Ngành hàng<select id="o_cat"></select></label></div>
+   <button class="go" type="submit">Đăng món này</button>
+   <p class="msg" id="m_one" aria-live="polite"></p>
+  </form>
+  <form id="fmany" class="box" style="display:none;gap:12px">
+   <label>Ngành hàng của các món này<select id="i_cat"></select></label>
+   <label>Danh sách hàng <span>mỗi dòng một món, giá ghi sau dấu “-”, có thể bỏ trống</span>
+    <textarea id="i_list" required placeholder="Nồi cơm điện Sharp 1.8L - 890k&#10;Ấm siêu tốc Sunhouse - 250000&#10;Bóng đèn LED 9W"></textarea></label>
+   <button class="go" type="submit">Đưa lên chợ</button>
+   <p class="msg" id="m_many" aria-live="polite"></p>
+  </form>
+ </div></section>
+
+ <section class="sec"><div class="wrap">
+  <div class="hd"><h2>Hàng của tiệm</h2><span id="cnt" style="color:var(--mute);font-size:14px"></span></div>
+  <input id="iq" type="search" placeholder="Tìm trong hàng của tiệm…" aria-label="Tìm trong hàng" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);margin-bottom:10px">
+  <p style="margin:0 0 10px;font-size:13px;color:var(--mute)">Sửa tên hoặc giá rồi bấm ra ngoài là tự lưu. Bấm vào ô ảnh để chụp hoặc đổi ảnh.</p>
+  <div id="list" style="display:grid;gap:8px"></div>
+ </div></section>
+
+ <section class="sec"><div class="wrap">
+  <form id="finfo" class="box" style="display:grid;gap:12px">
+   <h2 style="font-size:21px">Thông tin cửa hàng</h2>
+   <label>Tên cửa hàng<input id="s_name" required maxlength="120"></label>
+   <label>Ngành hàng chính<select id="s_cat"></select></label>
+   <label>Địa chỉ<input id="s_addr" maxlength="200"></label>
+   <div class="r2"><label>Số điện thoại<input id="s_phone" type="tel" inputmode="tel" maxlength="30"></label><label>Số Zalo <span>bỏ trống nếu giống số điện thoại</span><input id="s_zalo" type="tel" inputmode="tel" maxlength="30"></label></div>
+   <div class="r2"><label>Giờ mở cửa<input id="s_hours" maxlength="40" placeholder="7h - 21h"></label><label>Link Google Maps <span>giữ tay vào vị trí tiệm trên Google Maps → Chia sẻ → Sao chép</span><input id="s_map" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label></div>
+   <button class="go" type="submit">Lưu thông tin</button>
+   <p class="msg" id="m_info" aria-live="polite"></p>
+  </form>
+ </div></section>
+</div>
+<input class="vis" type="file" id="up_any" accept="image/*" aria-hidden="true" tabindex="-1">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const {sb, CATS, COL, ci, ico3, esc, norm, parsePrice, priceLabel, okMap, photo, uploadPhoto, errText} = CDH;
+const $ = s => document.querySelector(s);
+const T = decodeURIComponent(location.hash.slice(1)).trim();
+let shop = null, items = [], pending = null;
+const opts = (sel, list) => sel.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+opts($('#o_cat'), CATS); opts($('#i_cat'), CATS); opts($('#s_cat'), CATS);
+const say = (el, t, cls) => { const m = $(el); m.className = 'msg ' + (cls || ''); m.textContent = t; };
+
+async function load() {
+  if (!sb) { $('#gmsg').textContent = 'Trang chưa được kết nối cơ sở dữ liệu.'; return; }
+  if (!T) { $('#gmsg').textContent = 'Thiếu mã quản lý. Hãy mở đúng đường link quản lý mà bạn nhận được khi đăng ký tiệm.'; return; }
+  const { data, error } = await sb.rpc('owner_get', { t: T });
+  if (error) { $('#gmsg').textContent = 'Link quản lý không đúng hoặc đã bị đổi. Nhắn quản trị viên chợ để lấy lại link.'; return; }
+  shop = data.shop; items = data.items || [];
+  $('#gate').hidden = true; $('#app').hidden = false;
+  head(); list(); fillInfo();
+}
+function head() {
+  $('#nm').textContent = shop.name;
+  $('#st').innerHTML = (shop.approved ? 'Đang hiển thị trên chợ · <a href="./" style="color:#fff">Xem trang chợ</a>' : '<span class="pend">Đang chờ duyệt</span> Tiệm sẽ hiện trên chợ sau khi quản trị viên duyệt. Bạn cứ thêm hàng trước.');
+  $('.cvb').innerHTML = (shop.cover ? `<img src="${esc(photo(shop.cover))}" alt="Mặt tiền">` : '') + '<span>' + (shop.cover ? 'Đổi ảnh mặt tiền' : 'Thêm ảnh mặt tiền') + '</span>';
+  $('.avb').innerHTML = shop.logo ? `<img src="${esc(photo(shop.logo))}" alt="Ảnh đại diện">` : esc(String(shop.name).charAt(0).toUpperCase());
+  $('#o_cat').value = shop.cat; $('#i_cat').value = shop.cat;
+}
+function fillInfo() { for (const k of ['name', 'cat', 'addr', 'phone', 'zalo', 'hours', 'map']) $('#s_' + k).value = shop[k] || ''; }
+function list() {
+  const w = norm($('#iq').value).split(' ').filter(Boolean);
+  const L = items.filter(i => w.every(x => norm(i.name).includes(x)));
+  $('#cnt').textContent = items.length + ' món';
+  $('#list').innerHTML = L.length ? L.map(i => `<div class="rowi" data-id="${esc(i.id)}">
+    <button class="th" type="button" data-pick="item" data-id="${esc(i.id)}" style="--c:${COL[ci(i.cat)]}" aria-label="Đổi ảnh ${esc(i.name)}">${i.img ? `<img src="${esc(photo(i.img))}" alt="" loading="lazy">` : ico3(i.cat, 'i3 thi')}</button>
+    <div class="f"><input value="${esc(i.name)}" data-f="name" aria-label="Tên món"><input value="${esc(priceLabel(i))}" data-f="price" placeholder="Giá (bỏ trống = hỏi giá)" aria-label="Giá"></div>
+    <button class="del" type="button" data-del="${esc(i.id)}">Xoá</button></div>`).join('') : `<div class="empty">${items.length ? 'Không có món nào khớp.' : 'Tiệm chưa có hàng. Thêm món đầu tiên ở phía trên.'}</div>`;
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) {
+    document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+    $('#fone').style.display = b.dataset.tab === 'one' ? 'grid' : 'none'; $('#fmany').style.display = b.dataset.tab === 'many' ? 'grid' : 'none';
+  } else if (b.dataset.pick) { pending = { kind: b.dataset.pick, id: b.dataset.id }; $('#up_any').click(); }
+  else if (b.dataset.del) {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để xoá'; return; }
+    const { error } = await sb.rpc('owner_delete_item', { t: T, item: b.dataset.del });
+    if (error) { b.textContent = 'Lỗi, thử lại'; return; }
+    items = items.filter(i => i.id !== b.dataset.del); list();
+  }
+});
+$('#iq').addEventListener('input', list);
+
+// Sửa tên, giá ngay trong danh sách
+$('#list').addEventListener('change', async e => {
+  const inp = e.target.closest('input[data-f]'); if (!inp) return;
+  const row = inp.closest('.rowi'), id = row.dataset.id, it = items.find(i => i.id === id); if (!it) return;
+  let p;
+  if (inp.dataset.f === 'name') { if (!inp.value.trim()) { inp.value = it.name; return; } p = { name: inp.value.trim() }; }
+  else { const v = parsePrice(inp.value); p = { price: v.price == null ? '' : String(v.price), price_text: v.price_text || '' }; }
+  const { error } = await sb.rpc('owner_update_item', { t: T, item: id, p });
+  row.querySelector('.saved')?.remove();
+  row.insertAdjacentHTML('beforeend', `<span class="saved">${error ? 'Chưa lưu được, thử lại' : 'Đã lưu'}</span>`);
+  if (!error) { if (p.name) it.name = p.name; if ('price' in p) { it.price = p.price === '' ? null : Number(p.price); it.price_text = p.price_text || null; inp.value = priceLabel(it); } }
+});
+
+// Ảnh: chọn hoặc chụp
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.matches('input[type=file][data-prev]')) return;
+  const lb = document.querySelector(`label[for="${t.id}"]`); lb.querySelector('img')?.remove();
+  const f = t.files[0]; if (f) { const im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(f); lb.appendChild(im); }
+});
+$('#up_any').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; const p = pending; pending = null; if (!f || !p) return;
+  const st = $('#st'), old = st.innerHTML; st.textContent = 'Đang tải ảnh lên…';
+  try {
+    const path = await uploadPhoto(shop.id, f);
+    if (p.kind === 'item') {
+      const { error } = await sb.rpc('owner_update_item', { t: T, item: p.id, p: { img: path } }); if (error) throw error;
+      const it = items.find(i => i.id === p.id); if (it) it.img = path; list();
+    } else {
+      const { error } = await sb.rpc('owner_update_shop', { t: T, p: { [p.kind]: path } }); if (error) throw error;
+      shop[p.kind] = path;
+    }
+    head();
+  } catch (err) { st.innerHTML = old; alert(errText(err)); }
+});
+
+$('#fone').addEventListener('submit', async e => {
+  e.preventDefault(); const f = $('#o_img').files?.[0];
+  say('#m_one', f ? 'Đang tải ảnh lên…' : 'Đang lưu…');
+  try {
+    const img = f ? await uploadPhoto(shop.id, f) : null;
+    const v = parsePrice($('#o_price').value);
+    const row = { name: $('#o_name').value.trim(), cat: $('#o_cat').value, price: v.price == null ? '' : String(v.price), price_text: v.price_text || '', img: img || '' };
+    const { error } = await sb.rpc('owner_add_items', { t: T, rows: [row] }); if (error) throw error;
+    say('#m_one', 'Đã đăng món. Chụp tiếp món khác nhé!', 'ok');
+    $('#o_name').value = ''; $('#o_price').value = ''; $('#o_img').value = ''; document.querySelector('label[for=o_img] img')?.remove();
+    refresh();
+  } catch (err) { say('#m_one', errText(err), 'err'); }
+});
+$('#fmany').addEventListener('submit', async e => {
+  e.preventDefault(); const c = $('#i_cat').value;
+  const rows = $('#i_list').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const k = l.lastIndexOf(' - '), name = (k > 0 ? l.slice(0, k) : l).trim(), v = k > 0 ? parsePrice(l.slice(k + 3)) : { price: null, price_text: null };
+    return { name, cat: c, price: v.price == null ? '' : String(v.price), price_text: v.price_text || '' };
+  });
+  if (!rows.length) return;
+  say('#m_many', 'Đang lưu…');
+  let n = 0;
+  for (let i = 0; i < rows.length; i += 300) {
+    const { data, error } = await sb.rpc('owner_add_items', { t: T, rows: rows.slice(i, i + 300) });
+    if (error) { say('#m_many', `Lưu được ${n} món rồi dừng: ${errText(error)}`, 'err'); refresh(); return; }
+    n += data || 0;
+  }
+  say('#m_many', `Đã đưa ${n} món lên chợ. Bấm vào ô ảnh ở danh sách dưới để thêm ảnh cho từng món.`, 'ok'); $('#i_list').value = ''; refresh();
+});
+$('#finfo').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = {}; for (const k of ['name', 'cat', 'addr', 'phone', 'zalo', 'hours', 'map']) p[k] = $('#s_' + k).value.trim();
+  if (p.map && !okMap(p.map)) { say('#m_info', 'Link bản đồ phải là link Google Maps.', 'err'); return; }
+  const { error } = await sb.rpc('owner_update_shop', { t: T, p });
+  if (error) { say('#m_info', errText(error), 'err'); return; }
+  Object.assign(shop, p); head(); say('#m_info', 'Đã lưu thông tin cửa hàng.', 'ok');
+});
+async function refresh() { const { data } = await sb.rpc('owner_get', { t: T }); if (data) { shop = data.shop; items = data.items || []; head(); list(); } }
+load();
+}
+</script>
+</body>
+</html>

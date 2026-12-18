@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chợ Đồng Hới – tìm đồ ở đâu có</title>
+<meta name="description" content="Danh bạ hàng hoá các cửa hàng ở Đồng Hới: gõ tên món đồ, biết ngay tiệm nào có, giá bao nhiêu, gọi hoặc nhắn Zalo một chạm.">
+<meta name="theme-color" content="#08797d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="icons/app-192.png">
+<meta property="og:title" content="Chợ Đồng Hới">
+<meta property="og:description" content="Cần mua gì ở Đồng Hới? Gõ tên món đồ, biết ngay tiệm nào có.">
+<meta property="og:image" content="img/river.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="#"><i><img src="icons/shop.png" alt="" width="26" height="26"></i><span>Chợ Đồng Hới</span></a>
+  <div class="sw">
+   <form class="sbox" id="sf" role="search">
+    <input id="q" type="search" placeholder="Tìm món hàng hoặc cửa hàng…" autocomplete="off" aria-label="Tìm món hàng">
+    <button type="submit" aria-label="Tìm"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM20 20l-4-4"/></svg></button>
+   </form>
+   <div class="sug" id="sug" role="listbox"></div>
+  </div>
+  <nav class="tnav"><a href="#danh-muc">Danh mục</a><a href="#cua-hang">Cửa hàng</a><a href="#chu-tiem">Góc chủ tiệm</a></nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <section class="hero" aria-label="Giới thiệu">
+  <div class="car">
+   <div class="slides" id="slides">
+    <figure class="sl" style="margin:0"><img src="img/river.jpg" alt="Hàng cau vua bên bờ sông Nhật Lệ, Đồng Hới" style="object-position:center 75%"><figcaption>Bờ sông Nhật Lệ</figcaption>
+     <div class="t"><h1>Cần mua gì ở Đồng Hới?</h1><p>Gõ tên món đồ, biết ngay tiệm nào có, giá bao nhiêu, gọi hay nhắn Zalo một chạm.</p><button class="cta" type="button" data-go="q">Tìm ngay</button></div></figure>
+    <figure class="sl" style="margin:0"><img src="img/roofs.jpg" alt="Mái nhà Đồng Hới lúc bình minh" loading="lazy" style="object-position:center 60%"><figcaption>Đồng Hới buổi sớm</figcaption>
+     <div class="t"><h2>Tiệm quanh nhà, giờ nằm gọn trong một trang</h2><p>Khỏi phải chạy vòng vòng hỏi từng nơi.</p><a class="cta" href="#cua-hang">Xem cửa hàng</a></div></figure>
+    <div class="sl c3"><div class="t"><h2>Chủ tiệm? Đưa hàng lên miễn phí</h2><p>Dán danh sách hàng, khách cả thành phố tìm thấy bạn.</p><a class="cta" href="#chu-tiem">Đưa hàng lên</a></div></div>
+   </div>
+   <button class="arr l" type="button" id="prev" aria-label="Ảnh trước"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button class="arr r" type="button" id="next" aria-label="Ảnh sau"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="dots" id="dots"></div>
+  </div>
+  <div class="side">
+   <div class="s1"><img src="icons/shop.png" alt="" width="56" height="56" style="filter:drop-shadow(0 6px 8px #0003)"><b>Bán ở chợ hay mặt đường? Đưa hàng lên đây, không mất phí.</b><a href="#chu-tiem">Góc chủ tiệm →</a></div>
+   <div class="s2"><div class="st"><div><b id="st_s">0</b><span>cửa hàng</span></div><div><b id="st_i">0</b><span>món hàng</span></div><div><b id="st_o">0</b><span>đang mở</span></div></div><span style="font-size:13px;color:var(--mute)">Số liệu cập nhật trực tiếp khi chủ tiệm thêm hàng.</span></div>
+  </div>
+ </section>
+</div>
+
+<section class="sec" id="danh-muc">
+ <div class="wrap"><div class="box">
+  <div class="hd"><h2>Danh mục</h2><button type="button" id="allc">Tất cả</button></div>
+  <div class="cats" id="cats"></div>
+ </div></div>
+</section>
+
+<section class="sec" id="dang-mo">
+ <div class="wrap">
+  <div class="hd"><h2>Đang mở cửa</h2><a href="#cua-hang">Tất cả tiệm</a></div>
+  <div class="hs" id="openrow"></div>
+ </div>
+</section>
+
+<section class="sec" id="ket-qua">
+ <div class="wrap">
+  <div class="hd"><h2 id="rtitle">Gợi ý hôm nay</h2><span id="rcount" style="font-size:14px;color:var(--mute)"></span></div>
+  <p id="status">Đang tải dữ liệu…</p>
+  <div class="bar">
+   <select id="sort" aria-label="Sắp xếp"><option value="new">Mới cập nhật</option><option value="az">Tên A → Z</option><option value="pl">Giá thấp → cao</option><option value="ph">Giá cao → thấp</option></select>
+   <button class="tg" type="button" id="t_open" aria-pressed="false">Đang mở cửa</button>
+   <button class="tg" type="button" id="t_price" aria-pressed="false">Có giá</button>
+   <span id="flts"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="more" id="more"></div>
+ </div>
+</section>
+
+<section class="sec" id="cua-hang">
+ <div class="wrap">
+  <div class="hd"><h2>Các cửa hàng</h2><span id="scount" style="font-size:14px;color:var(--mute)"></span></div>
+  <div class="shops" id="shops"></div>
+ </div>
+</section>
+
+<section class="sec" id="chu-tiem">
+ <div class="wrap">
+  <div class="lead">
+   <div><h2>Góc chủ tiệm</h2><p>Không cần cài app, không mất phí. Đăng ký tiệm, nhận một đường link quản lý riêng, rồi từ link đó thêm hàng, giá và ảnh bất cứ lúc nào.</p></div>
+   <ol class="steps"><li>Đăng ký tiệm ở form bên dưới</li><li>Lưu lại link quản lý riêng của tiệm</li><li>Mở link đó để dán danh sách hàng và chụp ảnh sản phẩm</li></ol>
+  </div>
+  <div class="forms">
+   <form id="freg">
+    <h3>Đăng ký cửa hàng</h3>
+    <label>Tên cửa hàng<input id="r_name" required maxlength="120" placeholder="Ví dụ: Điện máy Hoàng Long"></label>
+    <label>Ngành hàng chính<select id="r_cat"></select></label>
+    <label>Địa chỉ<input id="r_addr" maxlength="200" placeholder="Số nhà, đường, phường"></label>
+    <div class="r2">
+     <label>Số điện thoại<input id="r_phone" type="tel" inputmode="tel" maxlength="30" placeholder="09xx xxx xxx"></label>
+     <label>Số Zalo <span>bỏ trống nếu giống số điện thoại</span><input id="r_zalo" type="tel" inputmode="tel" maxlength="30"></label>
+    </div>
+    <div class="r2">
+     <label>Giờ mở cửa<input id="r_hours" maxlength="40" placeholder="7h - 21h"></label>
+     <label>Link Google Maps <span>tuỳ chọn</span><input id="r_map" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label>
+    </div>
+    <button class="go" type="submit">Đăng ký</button>
+    <p class="msg" id="m_reg" aria-live="polite"></p>
+    <div class="result" id="reg_ok" hidden>
+     <b>Đăng ký xong! Đây là link quản lý tiệm của bạn:</b>
+     <code id="reg_link"></code>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" type="button" id="reg_copy">Sao chép link</button><a class="btn2" id="reg_open" href="#">Mở trang quản lý</a></div>
+     <span style="font-size:14px">Lưu link này lại (ví dụ gửi vào mục “Cloud của tôi” trên Zalo). Ai có link này đều sửa được hàng của tiệm, nên đừng gửi cho người lạ. Tiệm sẽ hiện trên chợ sau khi được duyệt.</span>
+    </div>
+   </form>
+   <div class="box" style="display:grid;gap:10px;align-content:start">
+    <h3 style="font-size:18px">Đã có link quản lý?</h3>
+    <p style="margin:0;color:var(--mute)">Mở link quản lý của tiệm để thêm hàng, sửa giá, đổi ảnh. Mất link thì nhắn quản trị viên chợ để lấy lại.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer><div class="wrap">Chợ Đồng Hới · danh bạ hàng hoá các cửa hàng ở Đồng Hới. Biểu tượng 3D: Fluent Emoji của Microsoft (giấy phép MIT). <a href="admin.html">Quản trị</a></div></footer>
+
+<nav class="bnav" aria-label="Điều hướng">
+ <a href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7M5 10v10h14V10"/></svg>Trang chủ</a>
+ <a href="#danh-muc"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Danh mục</a>
+ <a href="#cua-hang"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>Cửa hàng</a>
+ <a href="#chu-tiem"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Chủ tiệm</a>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh_name">
+ <div class="in">
+  <div class="sh-h"><div class="sh-cv" id="sh_cv"></div><div class="sh-t"><div class="av" id="sh_av"></div><div><h2 id="sh_name"></h2><p id="sh_info"></p></div></div><button class="x" type="button" id="sh_x" aria-label="Đóng">✕</button></div>
+  <div class="sh-b">
+   <div id="sh_acts" class="pa x3" style="margin:0;padding:0"></div>
+   <input id="sh_q" type="search" placeholder="Tìm trong tiệm này…" aria-label="Tìm trong tiệm">
+   <div id="sh_list" style="display:grid;gap:8px"></div>
+  </div>
+ </div>
+</div>
+
+<div class="sheet vw" id="vw" role="dialog" aria-modal="true" aria-labelledby="vw_name">
+ <div class="in" style="position:relative"><button class="x" type="button" id="vw_x" aria-label="Đóng" style="z-index:2;background:#0007">✕</button><img id="vw_img" alt="">
+  <div class="vb"><h2 id="vw_name"></h2><div id="vw_price"></div><button class="sn" type="button" id="vw_shop"></button><div class="pa x3" id="vw_acts"></div></div></div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
