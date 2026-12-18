@@ -201,3 +201,9 @@ create policy "tai anh vao thu muc tiem" on storage.objects for insert to anon, 
     bucket_id = 'photos'
     and public.shop_exists((storage.foldername(name))[1])
   );
+
+-- ---------- Cấp quyền bảng (Supabase bản mới không tự cấp) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.shops, public.items to anon, authenticated;
+grant insert, update, delete on public.shops, public.items to authenticated;
+grant select on public.shop_secrets, public.admins to authenticated;
