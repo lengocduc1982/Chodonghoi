@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /quanly.html
+Disallow: /admin.html
+Disallow: /poster.html
+Sitemap: https://chodonghoi.donghoi.workers.dev/sitemap.xml

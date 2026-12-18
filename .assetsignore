@@ -1,6 +1,9 @@
 supabase
 README.md
 wrangler.jsonc
+worker.js
 .git
 .github
 .nojekyll
+node_modules
+.wrangler
