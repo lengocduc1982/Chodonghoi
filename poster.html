@@ -52,6 +52,7 @@ function draw(title, kicker, line, url) {
    <div class="foot">Chợ Đồng Hới · tìm đồ ở đâu có</div></div>`;
 }
 (async () => {
+  if (new URLSearchParams(location.search).get('loai') === 'chutiem') { draw('Đưa tiệm lên Chợ Đồng Hới', 'Dành cho chủ cửa hàng', 'Miễn phí · không cần cài app · quét mã để đăng ký', new URL('./#chu-tiem', location.href).href); document.querySelector('.how').innerHTML = '<span><b>1</b>Quét mã</span><span><b>2</b>Điền tên tiệm, số điện thoại</span><span><b>3</b>Chụp hàng, khách tự tìm đến</span>'; return; }
   if (!id) { draw('Cần mua gì ở Đồng Hới?', 'Chợ Đồng Hới', 'Quét mã để biết tiệm nào có, giá bao nhiêu', new URL('./', location.href).href); return; }
   if (!sb) { document.getElementById('out').innerHTML = '<p class="err">Trang chưa kết nối dữ liệu.</p>'; return; }
   const { data } = await sb.from('shops').select('id,name,addr,area').eq('id', id).maybeSingle();
