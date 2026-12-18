@@ -38,7 +38,16 @@ window.CDH = (() => {
     return b > a ? n >= a && n < b : n >= a || n < b;
   }
   const okMap = u => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && /(^|\.)(google\.[a-z.]+|goo\.gl|maps\.app\.goo\.gl)$/.test(x.hostname); } catch (e) { return false; } };
-  const mapUrl = s => okMap(s?.map) ? String(s.map).trim() : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s?.name, s?.addr, 'Đồng Hới'].filter(Boolean).join(', '));
+  const kmFromDH = (la, lo) => Math.hypot((la - 17.4689) * 111.32, (lo - 106.6223) * 111.32 * Math.cos(17.4689 * Math.PI / 180));
+  const hasPin = s => s && s.lat != null && s.lng != null;
+  // Lấy vị trí GPS của điện thoại (chủ tiệm đứng tại tiệm)
+  const getPin = () => new Promise((ok, no) => {
+    if (!navigator.geolocation) return no(new Error('Điện thoại hoặc trình duyệt này không lấy được vị trí.'));
+    navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }),
+      e => no(new Error(e.code === 1 ? 'Bạn chưa cho phép lấy vị trí. Bấm vào biểu tượng ổ khoá cạnh địa chỉ trang, cho phép Vị trí, rồi thử lại.' : 'Không lấy được vị trí. Bật GPS rồi thử lại.')),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+  const mapUrl = s => hasPin(s) ? `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}` : okMap(s?.map) ? String(s.map).trim() : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s?.name, s?.addr, 'Đồng Hới'].filter(Boolean).join(', '));
   const photo = p => p ? `${C.url}/storage/v1/object/public/photos/${String(p).split('/').map(encodeURIComponent).join('/')}` : '';
 
   async function shrink(f, max = 1400) {
@@ -60,5 +69,5 @@ window.CDH = (() => {
   }
   const errText = e => (e && (e.message || e.error_description)) || 'Có lỗi, thử lại sau.';
 
-  return { sb, ready, C, AREAS, areaLabel, shopUrl, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, shrink, uploadPhoto, errText };
+  return { kmFromDH, hasPin, getPin, sb, ready, C, AREAS, areaLabel, shopUrl, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, shrink, uploadPhoto, errText };
 })();

@@ -226,3 +226,5 @@ footer{margin-top:28px;padding:22px 0;font-size:13px;color:var(--mute);border-to
 
 [hidden]{display:none!important}
 .box input,.box select,.box textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%}
+
+.pin{display:grid;gap:6px;justify-items:start}.pinmsg{font-size:13px;color:var(--mute)}.pinmsg.ok{color:var(--ok);font-weight:600}.pinmsg.err{color:#d93025;font-weight:600}

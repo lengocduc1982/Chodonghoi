@@ -63,7 +63,7 @@ body{padding-bottom:30px}
 <script src="common.js"></script>
 <script>
 {
-const {sb, AREAS, areaLabel, CATS, COL, ci, esc, norm, photo, errText} = CDH;
+const {kmFromDH, hasPin, mapUrl, sb, AREAS, areaLabel, CATS, COL, ci, esc, norm, photo, errText} = CDH;
 const $ = s => document.querySelector(s);
 let shops = [], secrets = {}, counts = {};
 $('#n_cat').innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join('');
@@ -93,9 +93,9 @@ function render() {
   const L = shops.filter(s => w.every(x => norm(s.name + ' ' + (s.phone || '')).includes(x))).sort((a, b) => a.approved - b.approved);
   $('#list').innerHTML = L.length ? L.map(s => `<div class="ar" style="--c:${COL[ci(s.cat)]}"><div class="av">${s.logo ? `<img src="${esc(photo(s.logo))}" alt="">` : esc(String(s.name).charAt(0).toUpperCase())}</div>
    <h3>${esc(s.name)}${s.approved ? '' : '<span class="pend">Chờ duyệt</span>'}</h3>
-   <p>${s.area ? '' : '<b style="color:#d93025">Chưa có khu vực</b> · '}${esc([s.cat, areaLabel(s.area), s.addr, s.phone].filter(Boolean).join(' · '))} · ${counts[s.id] || 0} món</p>
+   <p>${hasPin(s) ? (kmFromDH(s.lat, s.lng) <= 20 ? `<b style="color:#16a34a">📍 Đã ghim, cách TT ${kmFromDH(s.lat, s.lng).toFixed(1)} km</b> · ` : `<b style="color:#d93025">📍 Ngoài Đồng Hới</b> · `) : '<b style="color:#b45309">Chưa ghim vị trí</b> · '}${s.area ? '' : '<b style="color:#d93025">Chưa có khu vực</b> · '}${esc([s.cat, areaLabel(s.area), s.addr, s.phone].filter(Boolean).join(' · '))} · ${counts[s.id] || 0} món</p>
    <div class="acts">${s.approved ? `<button type="button" data-ap="${esc(s.id)}" data-v="0">Ẩn khỏi chợ</button>` : `<button type="button" class="ok" data-ap="${esc(s.id)}" data-v="1">Duyệt</button>`}
-   <button type="button" data-copy="${esc(s.id)}">Sao chép link quản lý</button><a href="${esc(link(s.id))}" target="_blank" rel="noopener">Mở trang quản lý</a><a href="poster.html?tiem=${esc(s.id)}" target="_blank" rel="noopener">In mã QR</a>
+   <button type="button" data-copy="${esc(s.id)}">Sao chép link quản lý</button><a href="${esc(link(s.id))}" target="_blank" rel="noopener">Mở trang quản lý</a><a href="${esc(mapUrl(s))}" target="_blank" rel="noopener">Xem bản đồ</a><a href="poster.html?tiem=${esc(s.id)}" target="_blank" rel="noopener">In mã QR</a>
    <button type="button" class="rm" data-rm="${esc(s.id)}">Xoá tiệm</button></div></div>`).join('') : '<div class="empty">Chưa có tiệm nào.</div>';
 }
 $('#aq').addEventListener('input', render);

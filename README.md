@@ -68,6 +68,8 @@ Mỗi lần code trên GitHub (nhánh `main`) thay đổi, Cloudflare tự đưa
 
 - **Cập nhật 1 – Khu vực:** chạy file `supabase/update-1-khu-vuc.sql` trong SQL Editor. Từ đó tiệm đăng ký phải chọn phường/xã thuộc Đồng Hới; chọn nơi khác bị từ chối ngay.
 
+- **Cập nhật 2 – Ghim vị trí:** chạy `supabase/update-2-vi-tri.sql` (sau Cập nhật 1). Chủ tiệm bấm “Ghim vị trí tiệm bằng GPS” khi đứng tại tiệm; vị trí cách trung tâm Đồng Hới quá 20 km bị từ chối. Trang quản trị hiện tiệm nào đã ghim, cách trung tâm bao xa, kèm nút “Xem bản đồ” để kiểm tra trước khi duyệt.
+
 ## Công cụ quảng bá
 
 - `poster.html` – tờ QR chung của chợ (in khổ A5, dán ở chợ, quán cà phê, bảng tin tổ dân phố).

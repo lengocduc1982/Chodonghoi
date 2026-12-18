@@ -1,6 +1,6 @@
 // Trang chủ Chợ Đồng Hới
 {
-const {sb, AREAS, areaLabel, shopUrl, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, errText} = CDH;
+const {kmFromDH, getPin, sb, AREAS, areaLabel, shopUrl, CATS, SHORT, COL, ci, ico3, esc, norm, digits, parsePrice, priceLabel, hasPrice, isOpen, okMap, mapUrl, photo, errText} = CDH;
 const $ = s => document.querySelector(s);
 let area = '', shops = [], items = [], cat = '', q = '', sort = 'new', onlyOpen = false, onlyPrice = false, limit = 24, sheetId = '';
 const shopById = id => shops.find(s => s.id === id);
@@ -162,20 +162,31 @@ $('#sh_share').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(url); $('#sh_share').lastChild.textContent = 'Đã sao chép link'; } catch (e) { prompt('Sao chép link tiệm:', url); }
 });
 
+let regPin = null;
+async function pinInto(btn, msg, cb) {
+  const m = $(msg); m.className = 'pinmsg'; m.textContent = 'Đang lấy vị trí…'; $(btn).disabled = true;
+  try { const p = await getPin(); const km = kmFromDH(p.lat, p.lng);
+    if (km > 20) { m.className = 'pinmsg err'; m.textContent = `Vị trí này cách trung tâm Đồng Hới ${km.toFixed(0)} km, chợ chỉ nhận tiệm ở Đồng Hới.`; cb(null); }
+    else { m.className = 'pinmsg ok'; m.textContent = `Đã ghim vị trí, cách trung tâm ${km.toFixed(1)} km (sai số khoảng ${p.acc} m).`; cb(p); } }
+  catch (e) { m.className = 'pinmsg err'; m.textContent = e.message; cb(null); }
+  $(btn).disabled = false;
+}
+$('#r_pin').addEventListener('click', () => pinInto('#r_pin', '#r_pinmsg', p => regPin = p));
+
 // Đăng ký tiệm
 $('#freg').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#m_reg');
   if (!sb) { m.className = 'msg err'; m.textContent = 'Trang chưa được kết nối cơ sở dữ liệu.'; return; }
   const mapv = $('#r_map').value.trim();
   if (mapv && !okMap(mapv)) { m.className = 'msg err'; m.textContent = 'Link bản đồ phải là link Google Maps.'; return; }
-  const p = { area: $('#r_area').value, name: $('#r_name').value.trim(), cat: $('#r_cat').value, addr: $('#r_addr').value.trim(), phone: $('#r_phone').value.trim(), zalo: $('#r_zalo').value.trim(), hours: $('#r_hours').value.trim(), map: mapv };
+  const p = { ...(regPin ? { lat: regPin.lat, lng: regPin.lng } : {}), area: $('#r_area').value, name: $('#r_name').value.trim(), cat: $('#r_cat').value, addr: $('#r_addr').value.trim(), phone: $('#r_phone').value.trim(), zalo: $('#r_zalo').value.trim(), hours: $('#r_hours').value.trim(), map: mapv };
   m.className = 'msg'; m.textContent = 'Đang đăng ký…';
   const { data, error } = await sb.rpc('register_shop', { p });
   if (error) { m.className = 'msg err'; m.textContent = errText(error); return; }
   m.textContent = '';
   const link = new URL('quanly.html#' + data.token, location.href).href;
   $('#reg_link').textContent = link; $('#reg_open').href = link; $('#reg_ok').hidden = false;
-  e.target.querySelectorAll('input').forEach(x => x.value = '');
+  e.target.querySelectorAll('input').forEach(x => x.value = ''); regPin = null; $('#r_pinmsg').className = 'pinmsg'; $('#r_pinmsg').textContent = 'Đã gửi đăng ký.';
 });
 $('#reg_copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#reg_link').textContent); $('#reg_copy').textContent = 'Đã sao chép'; } catch (e) { $('#reg_copy').textContent = 'Giữ tay vào link để sao chép'; } });
 

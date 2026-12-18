@@ -89,6 +89,7 @@ body{padding-bottom:30px}
    <label>Địa chỉ<input id="s_addr" maxlength="200"></label>
    <div class="r2"><label>Số điện thoại<input id="s_phone" type="tel" inputmode="tel" maxlength="30"></label><label>Số Zalo <span>bỏ trống nếu giống số điện thoại</span><input id="s_zalo" type="tel" inputmode="tel" maxlength="30"></label></div>
    <div class="r2"><label>Giờ mở cửa<input id="s_hours" maxlength="40" placeholder="7h - 21h"></label><label>Link Google Maps <span>giữ tay vào vị trí tiệm trên Google Maps → Chia sẻ → Sao chép</span><input id="s_map" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label></div>
+<div class="pin"><button class="btn2" type="button" id="s_pin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Ghim vị trí tiệm bằng GPS</button><span class="pinmsg" id="s_pinmsg">Đứng tại tiệm rồi bấm. Vị trí được lưu ngay.</span></div>
    <button class="go" type="submit">Lưu thông tin</button>
    <p class="msg" id="m_info" aria-live="polite"></p>
   </form>
@@ -101,7 +102,7 @@ body{padding-bottom:30px}
 <script src="common.js"></script>
 <script>
 {
-const {sb, AREAS, areaLabel, shopUrl, CATS, COL, ci, ico3, esc, norm, parsePrice, priceLabel, okMap, photo, uploadPhoto, errText} = CDH;
+const {kmFromDH, hasPin, getPin, sb, AREAS, areaLabel, shopUrl, CATS, COL, ci, ico3, esc, norm, parsePrice, priceLabel, okMap, photo, uploadPhoto, errText} = CDH;
 const $ = s => document.querySelector(s);
 const T = decodeURIComponent(location.hash.slice(1)).trim();
 let shop = null, items = [], pending = null;
@@ -128,7 +129,17 @@ function head() {
 }
 function promo() { $('#qr_link').href = 'poster.html?tiem=' + encodeURIComponent(shop.id); $('#promo').hidden = !shop.approved; }
 $('#cp_link').addEventListener('click', async () => { const u = shopUrl(shop.id); try { if (navigator.share) { await navigator.share({ title: shop.name, url: u }); return; } } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(u); $('#cp_link').textContent = 'Đã sao chép'; } catch (e) { prompt('Sao chép link:', u); } });
-function fillInfo() { for (const k of ['name', 'cat', 'area', 'addr', 'phone', 'zalo', 'hours', 'map']) $('#s_' + k).value = shop[k] || ''; }
+async function pinShop() {
+  const m = $('#s_pinmsg'); m.className = 'pinmsg'; m.textContent = 'Đang lấy vị trí…';
+  try { const p = await getPin(); const km = kmFromDH(p.lat, p.lng);
+    if (km > 20) { m.className = 'pinmsg err'; m.textContent = `Vị trí này cách trung tâm Đồng Hới ${km.toFixed(0)} km, không lưu được.`; return; }
+    const { error } = await sb.rpc('owner_update_shop', { t: T, p: { lat: String(p.lat), lng: String(p.lng) } }); if (error) throw error;
+    shop.lat = p.lat; shop.lng = p.lng; m.className = 'pinmsg ok'; m.textContent = `Đã lưu vị trí tiệm, cách trung tâm ${km.toFixed(1)} km.`;
+  } catch (e) { m.className = 'pinmsg err'; m.textContent = errText(e); }
+}
+$('#s_pin').addEventListener('click', pinShop);
+function fillInfo() {
+  if (hasPin(shop)) { $('#s_pinmsg').className = 'pinmsg ok'; $('#s_pinmsg').textContent = `Tiệm đã ghim vị trí (cách trung tâm ${kmFromDH(shop.lat, shop.lng).toFixed(1)} km). Bấm lại nếu muốn ghim lại.`; } for (const k of ['name', 'cat', 'area', 'addr', 'phone', 'zalo', 'hours', 'map']) $('#s_' + k).value = shop[k] || ''; }
 function list() {
   const w = norm($('#iq').value).split(' ').filter(Boolean);
   const L = items.filter(i => w.every(x => norm(i.name).includes(x)));
