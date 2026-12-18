@@ -58,3 +58,8 @@ Không bao giờ dán khoá **service_role / secret** vào đây.
   `update shop_secrets set token = encode(gen_random_bytes(18),'hex') where shop_id = '<id tiệm>';`
 - Biểu tượng 3D: Fluent Emoji của Microsoft, giấy phép MIT.
 - Ảnh banner do người lập trang tự chụp.
+
+## Địa chỉ chính
+
+Trang chạy trên Cloudflare: **https://chodonghoi.donghoi.workers.dev**
+Mỗi lần code trên GitHub (nhánh `main`) thay đổi, Cloudflare tự đưa bản mới lên sau 1–2 phút.
